@@ -1,0 +1,13 @@
+# Dockerfile 专用 ignore 文件：只把 server/ 送入构建上下文。
+# 构建上下文为仓库根目录（docker build -f docker/Dockerfile .），
+# 本文件与 Dockerfile 同目录，优先于仓库根目录的 .dockerignore。
+*
+!server
+server/.venv
+server/.install-cache
+server/.venv-windows
+server/docs
+server/tests
+**/__pycache__
+**/*.pyc
+**/*.jsonl

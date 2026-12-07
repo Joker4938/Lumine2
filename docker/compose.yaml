@@ -1,0 +1,37 @@
+# Lumine 2 Server —— Docker Compose 用法（在本目录 docker/ 下执行）：
+#   docker compose build               构建镜像（与 install.sh 相同的源码编译，首次约 40-70 分钟）
+#   ./download-model.ps1               下载模型到命名卷 lumine2-models（首次）
+#   docker compose up -d               启动服务
+#   docker compose logs -f server      等待出现 "Uvicorn running on 0.0.0.0:8000"
+#   docker compose down                停止服务（镜像和卷保留；加 -v 才会删除卷）
+#
+# 客户端（Windows）连接 http://127.0.0.1:8000/v1/chat/completions，与 WSL2 方式相同。
+
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: lumine2-server:local
+    container_name: lumine2-server
+    # Docker Desktop（WSL2 后端）下直接使用 GPU；Compose 版本过旧不支持 gpus 时，
+    # 改用 deploy.resources.reservations.devices 写法。
+    gpus: all
+    shm_size: "4gb"
+    ports:
+      # 只发布到本机回环地址。服务端没有鉴权，不要改成 0.0.0.0 或对外暴露。
+      - "127.0.0.1:8000:8000"
+    environment:
+      # KV 缓存容量（token 数）。16 GB 显卡与游戏同卡共跑用 32768；24 GB 显卡可改为 131072。
+      MAX_LEN: "32768"
+      MODEL_PATH: /models
+    volumes:
+      # 已编译内核与运行缓存，持久化后重启容器无需重新编译
+      - lumine2-cache:/cache
+      # 模型权重（由 download-model.ps1 下载到该卷）
+      - lumine2-models:/models:ro
+    restart: unless-stopped
+
+volumes:
+  lumine2-cache:
+  lumine2-models:

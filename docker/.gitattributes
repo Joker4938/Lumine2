@@ -1,0 +1,6 @@
+# Keep build inputs and the verification script in LF on every platform: BuildKit and the
+# Linux container read these files directly, and CRLF line endings break RUN continuations.
+Dockerfile text eol=lf
+Dockerfile.dockerignore text eol=lf
+compose.yaml text eol=lf
+verify_model.py text eol=lf
